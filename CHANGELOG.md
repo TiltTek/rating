@@ -1,8 +1,32 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `tilttek/rating` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.2.0-alpha - 2026-12-29
+
+### Security
+
+- A replay no longer undoes what changed while it ran: a member who hid their rating became public again, an erased
+  member came back, and a result recorded meanwhile was lost. `Ratings::replay()` throws `RatingConflict` and keeps
+  nothing; run it again.
+- The documentation says that the change shown after a duel lets a member work out their opponent's private rating, and
+  what to show instead.
+- The documentation gives the order of an erasure, and an eraser for `phil/privacy-bundle` to copy.
+- `tilttek/play-log` before 0.3 is refused: a play given to another group named its members there without asking them.
+
+### Changed
+
+- **Breaking**: `RatingStore::replace()` takes the ratings read before the replay as a fourth argument, and refuses to
+  replace them once they changed: a store of your own compares them in the same transaction.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
+### Fixed
+
+- The README no longer says that `tilttek/play-log` is not written yet.
 
 ## 0.1.1-alpha - 2026-11-20
 

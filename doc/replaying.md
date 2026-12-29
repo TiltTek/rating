@@ -9,10 +9,13 @@ $ratings->replay('chess');   // the number of rated results replayed
 It reads every result of the game from the `Contract\PlaySource` given to `Ratings`, in the order they were played,
 rates each from the initial ratings, skips the friendly ones, and replaces every rating of the game in the store at
 once, with the results the game counts: those the replay rated, so that recording one of them again is refused and a
-result deleted from the source may be recorded anew. Each member keeps the visibility they chose; a member with a public rating and no result left keeps it, at the
-initial rating. Nothing is dispatched: a replay changes no member's history, it corrects it. The events of the game's
-results not delivered yet are cancelled with the ratings they were computed from: a replay may change or remove the
-result they told, and `deliver()` then finds none of them.
+result deleted from the source may be recorded anew. Each member keeps the visibility they chose; a member with a public
+rating and no result left keeps it, at the initial rating. Nothing is dispatched: a replay changes no member's history,
+it corrects it. The events of the game's results not delivered yet are cancelled with the ratings they were computed
+from: a replay may change or remove the result they told, and `deliver()` then finds none of them.
+
+When a rating changes during the replay — a member hides theirs or is erased, a result is recorded —, `RatingConflict`
+is thrown and nothing is kept: run it again, a bounded number of times, at a quiet moment for a very active game.
 
 Replay a game after a result was corrected or deleted, after a member was erased from the source, or to change the
 system or a setting: a `Ratings` with another system refuses the ratings of the old one until the game is replayed with
@@ -32,9 +35,9 @@ final class PlayLogSource implements PlaySource
 }
 ```
 
-The source gives every result of the game, friendly ones included, oldest first; results of the same time keep the
-order the source gives. A replay refuses with `InvalidRating` a result of another game, a result earlier than the one
-before, and a result given twice. A log of plays is the natural source; until `tilttek/play-log` provides one, the
+The source gives every result of the game, friendly ones included, oldest first; results of the same time keep the order
+the source gives. A replay refuses with `InvalidRating` a result of another game, a result earlier than the one before,
+and a result given twice. `tilttek/play-log` gives the plays of a member or a group, not those of a game: the
 application implements the interface over its own records.
 
 ## The same values every time
